@@ -1,0 +1,2 @@
+192.168.56.10 web1.angaspace.lan web1
+192.168.56.20 client1.angaspace.lan client1

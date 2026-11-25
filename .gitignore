@@ -1,0 +1,11 @@
+# Never commit secrets
+*.key
+*.pem
+*.p12
+.env
+*.swp
+# CA private material
+**/lab-ca/private/
+
+# Editor settings
+.obsidian/workspace.json

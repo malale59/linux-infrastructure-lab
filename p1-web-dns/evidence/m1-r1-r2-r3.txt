@@ -1,0 +1,47 @@
+# M1 verification - 2026-11-24
+
+## R1 (web1)
+$ hostname; echo "---"; ip -4 a; echo "---"; timedatectl
+web1.angaspace.lan
+---
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000
+    inet 127.0.0.1/8 scope host lo
+       valid_lft forever preferred_lft forever
+2: enp0s3: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UP group default qlen 1000
+    inet 172.16.70.25/32 scope global noprefixroute enp0s3
+       valid_lft forever preferred_lft forever
+    inet 10.0.2.15/24 brd 10.0.2.255 scope global dynamic noprefixroute enp0s3
+       valid_lft 81295sec preferred_lft 81295sec
+    inet 192.168.1.167/24 brd 192.168.1.255 scope global dynamic noprefixroute enp0s3
+       valid_lft 81516sec preferred_lft 81516sec
+3: enp0s8: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UP group default qlen 1000
+    inet 192.168.56.10/24 brd 192.168.56.255 scope global noprefixroute enp0s8
+       valid_lft forever preferred_lft forever
+---
+               Local time: Tue 2026-11-24 05:19:18 EAT
+           Universal time: Tue 2026-11-24 02:19:18 UTC
+                 RTC time: Tue 2026-11-24 02:19:18
+                Time zone: Africa/Dar_es_Salaam (EAT, +0300)
+System clock synchronized: no
+              NTP service: active
+          RTC in local TZ: no
+
+Result: PASS (hostname web1.angaspace.lan, IP 192.168.56.10, timezone Africa/Dar_es_Salaam)
+
+## R2 (client1 -> web1)
+$ ssh admin@web1.angaspace.lan hostname
+Authorized users only. All activities may be monitored and reported.
+web1.angaspace.lan
+
+$ ssh -o PubkeyAuthentication=no -o PreferredAuthentications=password -o BatchMode=yes admin@web1.angaspace.lan
+Authorized users only. All activities may be monitored and reported.
+admin@web1.angaspace.lan: Permission denied (publickey,gssapi-keyex,gssapi-with-mic).
+
+Result: PASS (key login works, password login refused)
+
+## R3 (client1 -> web1)
+$ ssh -o BatchMode=yes root@web1.angaspace.lan
+Authorized users only. All activities may be monitored and reported.
+root@web1.angaspace.lan: Permission denied (publickey,gssapi-keyex,gssapi-with-mic).
+
+Result: PASS (root SSH login refused)
