@@ -1,0 +1,53 @@
+# M3 NGINX front end verification - 2026-11-26
+
+## nginx config test
+$ sudo nginx -t
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+
+## SELinux / firewall checks
+$ ls -Zd /var/www/docs/index.html
+unconfined_u:object_r:httpd_sys_content_t:s0 /var/www/docs/index.html
+
+$ getsebool httpd_can_network_connect httpd_can_network_relay
+httpd_can_network_connect --> on
+httpd_can_network_relay --> off
+
+$ sudo firewall-cmd --state
+running
+
+$ sudo firewall-cmd --list-all
+public (active)
+  interfaces: enp0s3 enp0s8
+  services: dhcpv6-client iscsi-target mdns ssh
+  ports: 80/tcp 81/tcp 82/tcp
+  ...
+  (note: 81/tcp 82/tcp are leftovers; clean up in M7)
+
+$ sudo ss -ltnp | grep ':80 '
+(no output before start)
+
+## nginx service
+$ sudo systemctl enable --now nginx
+$ sudo systemctl status nginx --no-pager -l
+Active: active (running) since Thu 2026-11-26 03:51:12 EAT
+
+$ sudo ss -tlnp | grep ':80 '
+LISTEN 0 511 0.0.0.0:80 0.0.0.0:* users:(("nginx",pid=2139,fd=8),("nginx",pid=2138,fd=8))
+
+## Curl tests (HTTP, Host header)
+$ curl -s http://127.0.0.1 -H "Host: docs.angaspace.lan" | grep -E "<title>|docs.angaspace.lan" | head -5
+  <title>Docs - AngaSpace Lab</title>
+  <h1>docs.angaspace.lan</h1>
+
+$ curl -s http://127.0.0.1 -H "Host: site1.angaspace.lan" | grep -E '<title>|Linux Infrastructure Lab|site1.angaspace.lan' | head -5
+<title>Linux Infrastructure Lab</title>
+    <h1>Linux Infrastructure Lab</h1>
+    Lab site, served at <code>site1.angaspace.lan</code> from <code>web1</code>. Built with the help of an AI coding agent under written rules; I run and approve the work myself.
+
+$ curl -s http://127.0.0.1 -H "Host: site2.angaspace.lan" | grep -E '<title>|Anga Space|site2.angaspace.lan' | head -5
+<title>Anga Space</title>
+    <p>Anga Space is a managed cloud and DevSecOps service. We take over cloud setup, deployment pipelines, security checks, monitoring and backups, for a flat monthly fee instead of a full-time infrastructure engineer.</p>
+    Anga Space &middot; Secure cloud, automated deployments, reliable backups. Lab site, served at <code>site2.angaspace.lan</code> from <code>web1</code>.
+
+Result: PASS for M3 HTTP tests. docs served by NGINX; site1/site2 proxied to Apache 127.0.0.1:8080 with Host header. R9/R10 HTTPS/redirect tests pending M5.

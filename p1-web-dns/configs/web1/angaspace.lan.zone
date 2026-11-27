@@ -1,0 +1,17 @@
+$TTL 1D
+@   IN SOA  ns1.angaspace.lan. admin.angaspace.lan. (
+        2026112602  ; serial
+        1H          ; refresh
+        15M         ; retry
+        1W          ; expire
+        1D )        ; minimum
+
+    IN NS   ns1.angaspace.lan.
+
+web1    IN A      192.168.56.10
+client1 IN A      192.168.56.20
+ns1     IN A      192.168.56.10
+site1   IN CNAME  web1.angaspace.lan.
+site2   IN CNAME  web1.angaspace.lan.
+blog    IN CNAME  web1.angaspace.lan.
+docs    IN CNAME  web1.angaspace.lan.

@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anga Space</title>
+<style>
+  :root { --bg:#0e1726; --bg2:#13213a; --text:#eaf1fb; --muted:#9db0c9; --line:#26385a; --accent:#4cc3ff; --card:#162540; }
+  @media (prefers-color-scheme: light) { :root { --bg:#f4f8fd; --bg2:#e6f0fb; --text:#10213a; --muted:#51647f; --line:#cfdcec; --accent:#0a75c2; --card:#fff; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; }
+  .wrap { max-width:900px; margin:0 auto; padding:0 16px; }
+  nav { display:flex; justify-content:space-between; align-items:center; padding:18px 0; }
+  .logo { font-weight:800; font-size:1.2rem; letter-spacing:.02em; }
+  .logo span { color:var(--accent); }
+  nav a { color:var(--muted); text-decoration:none; margin-left:16px; font-size:.95rem; }
+  nav a:hover { color:var(--accent); }
+  .hero { background:linear-gradient(180deg,var(--bg2),var(--bg)); border-bottom:1px solid var(--line); padding:56px 0 48px; }
+  .hero h1 { margin:0 0 12px; font-size:2.5rem; line-height:1.15; }
+  .hero p { color:var(--muted); font-size:1.15rem; max-width:640px; margin:0 0 8px; }
+  .badge { display:inline-block; border:1px solid var(--line); color:var(--accent); border-radius:999px; padding:3px 12px; font-size:.82rem; margin-bottom:14px; }
+  section { padding:36px 0 4px; }
+  h2 { margin:0 0 12px; font-size:1.5rem; }
+  p { margin:0 0 12px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:14px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 18px; }
+  .card b { display:block; margin-bottom:4px; }
+  .muted { color:var(--muted); }
+  ul.check { list-style:none; padding:0; margin:8px 0; }
+  ul.check li { padding:6px 0 6px 28px; position:relative; }
+  ul.check li::before { content:"\2713"; position:absolute; left:0; color:var(--accent); font-weight:700; }
+  ol.steps { counter-reset:s; list-style:none; padding:0; display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); }
+  ol.steps li { counter-increment:s; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; }
+  ol.steps li::before { content:counter(s); display:block; color:var(--accent); font-weight:800; font-size:1.4rem; }
+  table { width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--line); }
+  th,td { text-align:left; padding:9px 12px; border-bottom:1px solid var(--line); font-size:.95rem; vertical-align:top; }
+  th { color:var(--muted); font-size:.8rem; text-transform:uppercase; letter-spacing:.04em; width:26%; }
+  .note { border-left:3px solid var(--accent); background:var(--card); padding:10px 14px; border-radius:6px; color:var(--muted); font-size:.95rem; }
+  footer { margin:44px 0 32px; padding-top:16px; border-top:1px solid var(--line); color:var(--muted); font-size:.9rem; }
+  @media (max-width:520px) { .hero h1 { font-size:1.9rem; } nav a { margin-left:10px; } }
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="wrap">
+    <nav>
+      <div class="logo">Anga<span>Space</span></div>
+      <div><a href="#problem">Problem</a><a href="#offer">Offer</a><a href="#how">How we work</a><a href="#plan">Plan</a></div>
+    </nav>
+    <div class="badge">Early stage &middot; November 2026</div>
+    <h1>Secure cloud infrastructure, automated deployments and reliable backups for growing software teams.</h1>
+    <p>Anga Space is a managed cloud and DevSecOps service. We take over cloud setup, deployment pipelines, security checks, monitoring and backups, for a flat monthly fee instead of a full-time infrastructure engineer.</p>
+    <p>The name comes from the Swahili word <i>anga</i>, meaning sky.</p>
+  </div>
+</div>
+
+<div class="wrap">
+  <section id="problem">
+    <h2>The problem</h2>
+    <p>Small software teams build products, but infrastructure keeps getting in the way.</p>
+    <div class="grid">
+      <div class="card"><b>Developers lose time</b>Broken deployment pipelines, server setup and surprise cloud bills take hours from building the product.</div>
+      <div class="card"><b>Founders worry</b>Non-technical founders fear being hacked, losing data, or going offline.</div>
+      <div class="card"><b>A senior hire is costly</b>A senior DevOps engineer is expensive, and most early teams cannot justify the cost.</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Who we serve</h2>
+    <ul class="check">
+      <li><b>Early-stage startups</b> (about 10 to 50 people) that build apps but cannot afford a full-time senior DevOps hire.</li>
+      <li><b>Small software agencies</b> that build products for clients and do not want the round-the-clock risk of running production servers.</li>
+    </ul>
+  </section>
+
+  <section id="offer">
+    <h2>Our offer</h2>
+    <p><b>Secure, automated deployments and tested backups for a flat monthly fee, at a fraction of the cost of one full-time engineer.</b></p>
+    <div class="grid">
+      <div class="card"><b>Cloud setup and cost review</b>AWS first.</div>
+      <div class="card"><b>CI/CD pipelines</b>Automated build and deployment.</div>
+      <div class="card"><b>Security scanning</b>Built into the pipeline.</div>
+      <div class="card"><b>Uptime monitoring</b>With alerts when something breaks.</div>
+      <div class="card"><b>Backups and recovery</b>Automated, tested, with a written recovery plan.</div>
+    </div>
+    <p class="note" style="margin-top:14px">We make no big promises such as &ldquo;zero downtime&rdquo; until we have a track record. We promise clear scope, fast response and honest reporting.</p>
+  </section>
+
+  <section>
+    <h2>What makes us different</h2>
+    <ul class="check">
+      <li><b>Speed and focus.</b> No bureaucracy: a small client gets a direct line to the person doing the work.</li>
+      <li><b>Reusable blueprints.</b> Tested Terraform and pipeline templates turn a setup that takes an in-house engineer weeks into hours.</li>
+      <li><b>Fixed monthly price.</b> Clients know their cost in advance.</li>
+    </ul>
+    <p class="muted">The blueprint library is still being built. It is the real source of our advantage.</p>
+  </section>
+
+  <section id="how">
+    <h2>How we win clients: audit, show, sell, build</h2>
+    <p>Our demo is not software. It is a short audit.</p>
+    <ol class="steps">
+      <li><b>Audit</b>With written permission, a 30-minute read-only review of your cloud account.</li>
+      <li><b>Show</b>A simple architecture diagram that points out security gaps and wasted spending.</li>
+      <li><b>Sell</b>We offer to fix the problems under a monthly agreement.</li>
+      <li><b>Build</b>Only after the agreement is signed do we deploy the work.</li>
+    </ol>
+    <p class="muted">We always agree on scope in writing before touching anyone&rsquo;s account, and we use read-only access for audits.</p>
+  </section>
+
+  <section id="plan">
+    <h2>Where we are and where we are going</h2>
+    <table>
+      <tr><th>Months 1 to 3</th><td>Learn: AWS, Linux, Docker and Kubernetes, Terraform, GitHub Actions and DevSecOps, practised in our own sandbox.</td></tr>
+      <tr><th>Month 4</th><td>Build proof: publish three GitHub repositories (AWS blueprint, CI/CD template, backup and restore scripts).</td></tr>
+      <tr><th>Month 5</th><td>Free pilots with 2 to 3 friendly teams, in exchange for reviews and permission to share a case study.</td></tr>
+      <tr><th>Month 6</th><td>First paid client, won with those case studies.</td></tr>
+      <tr><th>Years 1 to 2</th><td>Grow to 5 to 20 clients with reusable scripts and written procedures; add trusted contractors for on-call cover.</td></tr>
+      <tr><th>Year 3 and later</th><td>Turn our internal automation into a software product, only if demand is proven.</td></tr>
+    </table>
+    <p class="note" style="margin-top:14px">Honest status: the idea is a hypothesis until we have talked to real customers, and the product is not yet built. We are in the learning phase, setting up our GitHub organization, brand and sandbox accounts.</p>
+  </section>
+
+  <footer>
+    Anga Space &middot; Secure cloud, automated deployments, reliable backups. Lab site, served at <code>site2.angaspace.lan</code> from <code>web1</code>.
+  </footer>
+</div>
+</body>
+</html>

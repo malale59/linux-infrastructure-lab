@@ -1,0 +1,48 @@
+# M5 Private CA and HTTPS verification - 2026-11-27
+
+## CA certificate
+$ sudo openssl x509 -in /etc/pki/lab-ca/certs/ca.cert.pem -noout -subject -issuer -dates
+subject=C = TZ, O = AngaSpace Lab, CN = AngaSpace Lab Root CA
+issuer=C = TZ, O = AngaSpace Lab, CN = AngaSpace Lab Root CA
+notBefore=Nov 26 21:54:57 2026 GMT
+notAfter=Nov 25 21:54:57 2031 GMT
+
+## Server certificate
+$ sudo openssl x509 -in /etc/pki/tls/lab/web1.cert.pem -noout -subject -issuer -dates -ext subjectAltName
+subject=C = TZ, O = AngaSpace Lab, CN = web1.angaspace.lan
+issuer=C = TZ, O = AngaSpace Lab, CN = AngaSpace Lab Root CA
+notBefore=Nov 26 22:08:41 2026 GMT
+notAfter=Nov 26 22:08:41 2027 GMT
+X509v3 Subject Alternative Name:
+    DNS:web1.angaspace.lan, DNS:site1.angaspace.lan, DNS:site2.angaspace.lan, DNS:blog.angaspace.lan, DNS:docs.angaspace.lan, DNS:ns1.angaspace.lan
+
+## 443 conflict fix
+Apache ssl.conf (/etc/httpd/conf.d/ssl.conf) was listening on 443. Disabled by renaming to ssl.conf.bak.m5, restarted httpd, restarted nginx. Final state: nginx on 80/443, httpd on 127.0.0.1:8080.
+
+## Web1 tests
+$ curl -sI http://site1.angaspace.lan | grep -iE '^HTTP|^Location'
+HTTP/1.1 301 Moved Permanently
+Location: https://site1.angaspace.lan/
+
+$ curl -s --cacert /etc/pki/lab-ca/certs/ca.cert.pem https://docs.angaspace.lan | grep -E '<title>|docs.angaspace.lan' | head -3
+  <title>Docs - AngaSpace Lab</title>
+  <h1>docs.angaspace.lan</h1>
+
+$ curl -s --cacert /etc/pki/lab-ca/certs/ca.cert.pem https://site1.angaspace.lan | grep -E '<title>|Linux Infrastructure Lab' | head -3
+<title>Linux Infrastructure Lab</title>
+    <h1>Linux Infrastructure Lab</h1>
+
+$ curl -s --cacert /etc/pki/lab-ca/certs/ca.cert.pem https://site2.angaspace.lan | grep -E '<title>|Anga Space' | head -3
+<title>Anga Space</title>
+    <p>Anga Space is a managed cloud and DevSecOps service...
+
+## Client1 tests (after importing CA into trust anchors + update-ca-trust)
+$ curl -s https://site1.angaspace.lan | grep -E '<title>|Linux Infrastructure Lab' | head -3
+<title>Linux Infrastructure Lab</title>
+    <h1>Linux Infrastructure Lab</h1>
+
+$ curl -sI http://site1.angaspace.lan | grep -iE '^HTTP|^Location'
+HTTP/1.1 301 Moved Permanently
+Location: https://site1.angaspace.lan/
+
+Result: R10 PASS, R11 PASS, R12 PASS. CA private key kept on web1 only (not in Git).

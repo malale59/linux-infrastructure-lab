@@ -1,0 +1,41 @@
+# M2 Apache virtual hosts verification - 2026-11-25
+
+## Config test
+$ sudo apachectl configtest
+Syntax OK
+
+## SELinux
+$ getenforce
+Enforcing
+
+$ ls -Zd /var/www/site1 /var/www/site2
+unconfined_u:object_r:httpd_sys_content_t:s0 /var/www/site1
+unconfined_u:object_r:httpd_sys_content_t:s0 /var/www/site2
+
+$ ls -Z /var/www/site1/index.html /var/www/site2/index.html
+unconfined_u:object_r:httpd_sys_content_t:s0 /var/www/site1/index.html
+unconfined_u:object_r:httpd_sys_content_t:s0 /var/www/site2/index.html
+
+## Service and listen
+$ sudo systemctl status httpd --no-pager -l
+● httpd.service - The Apache HTTP Server
+     Loaded: loaded (/usr/lib/systemd/system/httpd.service; enabled; preset: disabled)
+     Active: active (running) since Wed 2026-11-25 04:29:12 EAT
+...
+Nov 25 04:29:12 web1.angaspace.lan systemd[1]: Started The Apache HTTP Server.
+
+$ sudo ss -ltnp | grep ':8080'
+LISTEN 0      511        127.0.0.1:8080      0.0.0.0:*    users:(("httpd",pid=2417,fd=3),("httpd",pid=2416,fd=3),("httpd",pid=2387,fd=3),("httpd",pid=2384,fd=3))
+
+## Curl tests (localhost, Host header)
+$ curl -s -H "Host: site1.angaspace.lan" http://127.0.0.1:8080 | grep -E '<title>|Linux Infrastructure Lab|site1.angaspace.lan' | head -5
+<title>Linux Infrastructure Lab</title>
+    <h1>Linux Infrastructure Lab</h1>
+    Lab site, served at <code>site1.angaspace.lan</code> from <code>web1</code>. Built with the help of an AI coding agent under written rules; I run and approve the work myself.
+
+$ curl -s -H "Host: site2.angaspace.lan" http://127.0.0.1:8080 | grep -E '<title>|Anga Space|site2.angaspace.lan' | head -5
+<title>Anga Space</title>
+    <p>Anga Space is a managed cloud and DevSecOps service. We take over cloud setup, deployment pipelines, security checks, monitoring and backups, for a flat monthly fee instead of a full-time infrastructure engineer.</p>
+    Anga Space &middot; Secure cloud, automated deployments, reliable backups. Lab site, served at <code>site2.angaspace.lan</code> from <code>web1</code>.
+
+Result: PASS for M2 local test. site1 and site2 return different pages. R8 HTTPS test remains pending until M5.

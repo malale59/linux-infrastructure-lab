@@ -1,0 +1,22 @@
+[req]
+default_bits = 4096
+prompt = no
+default_md = sha256
+distinguished_name = dn
+req_extensions = req_ext
+
+[dn]
+C = TZ
+O = AngaSpace Lab
+CN = web1.angaspace.lan
+
+[req_ext]
+subjectAltName = @alt_names
+
+[alt_names]
+DNS.1 = web1.angaspace.lan
+DNS.2 = site1.angaspace.lan
+DNS.3 = site2.angaspace.lan
+DNS.4 = blog.angaspace.lan
+DNS.5 = docs.angaspace.lan
+DNS.6 = ns1.angaspace.lan
