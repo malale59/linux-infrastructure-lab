@@ -1,0 +1,44 @@
+# M6 MySQL and dynamic site verification - 2026-11-28
+
+## MySQL bind to localhost (R14)
+- Added /etc/my.cnf.d/bind-local.cnf: bind-address=127.0.0.1, mysqlx-bind-address=127.0.0.1
+- Restarted mysqld
+- ss showed: 127.0.0.1:3306 and 127.0.0.1:33060
+
+## Root password recovery (issue encountered)
+- mysqld service ignored MYSQLD_OPTS because ExecStart is hardcoded.
+- Fix: temporary systemd override with --skip-grant-tables --skip-networking, reset root password, remove override, restart normally.
+- Added to runbook Problems and fixes.
+
+## Blog DB/user
+- Created database `blog` (utf8mb4)
+- Created user `blog@localhost` with privileges on blog.*
+
+## PHP/Apache
+- PHP-FPM running on /run/php-fpm/www.sock
+- Initial php.conf was mod_php style; replaced with PHP-FPM proxy handler.
+- blog.angaspace.lan Apache vhost added on 127.0.0.1:8080
+- NGINX updated to redirect/proxy blog.angaspace.lan
+- httpd_can_network_connect_db already on
+
+## R13 test (client1)
+$ curl -sk https://blog.angaspace.lan | grep -E '<title>|blog.angaspace.lan|No posts yet' | head -5
+<html lang="en"><head><meta charset="utf-8"><title>Blog - AngaSpace Lab</title></head>
+  <h1>blog.angaspace.lan</h1>
+  <p>No posts yet.</p>
+
+$ curl -sk -X POST -d "title=M6+Test+Post&body=This+post+should+persist+after+reload" https://blog.angaspace.lan -o /dev/null -w "%{http_code}\n"
+302
+
+$ curl -sk https://blog.angaspace.lan | grep -E 'M6 Test Post|should persist' | head -5
+      <h3>M6 Test Post</h3>
+      <p>This post should persist after reload</p>
+
+Result: PASS
+
+## R14 test (client1)
+$ timeout 2 bash -c '</dev/tcp/192.168.56.10/3306' && echo OPEN || echo CLOSED_OR_FILTERED
+bash: connect: No route to host
+CLOSED_OR_FILTERED
+
+Result: PASS (not reachable from network)

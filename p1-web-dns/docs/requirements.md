@@ -35,8 +35,10 @@ A requirement passes only when its test is run and the output is saved in `evide
 | R5 | 2026-11-27 | Pass | evidence/m4-dns.txt |
 | R6 | 2026-11-27 | Pass | evidence/m4-dns.txt |
 | R7 | 2026-11-27 | Pass | evidence/m4-dns.txt |
-| R8 | 2026-11-25 | Partial | evidence/m2-apache-vhosts.txt (local 127.0.0.1:8080; HTTPS test pending M5) |
-| R9 | 2026-11-26 | Partial | evidence/m3-nginx-front-end.txt (HTTP only; HTTPS test pending M5) |
+| R8 | 2026-11-27 | Pass | evidence/m5-r8-r9-https-rerun.txt |
+| R9 | 2026-11-27 | Pass | evidence/m5-r8-r9-https-rerun.txt |
 | R10 | 2026-11-27 | Pass | evidence/m5-tls.txt |
 | R11 | 2026-11-27 | Pass | evidence/m5-tls.txt |
 | R12 | 2026-11-27 | Pass | evidence/m5-tls.txt |
+| R13 | 2026-11-28 | Pass | evidence/m6-blog-db.txt |
+| R14 | 2026-11-28 | Pass | evidence/m6-blog-db.txt |

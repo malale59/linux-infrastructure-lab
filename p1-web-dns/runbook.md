@@ -4,7 +4,7 @@ Goal: someone with the clean openEuler template can rebuild web1 and client1 usi
 
 - openEuler version: openEuler 24.03 (LTS-SP3)
 - Hypervisor: VirtualBox
-- Date last rebuilt and tested: 2026-11-27 (M1, M2, M3, M4, M5)
+- Date last rebuilt and tested: 2026-11-28 (M1, M2, M3, M4, M5, M6)
 
 ## 0. Prerequisites
 - Clean template VM (updated, admin user, key-based SSH). Snapshot name: template-clean. Base VM used: `openTesting`.
@@ -353,10 +353,78 @@ curl -sI http://site1.angaspace.lan | grep -iE '^HTTP|^Location'
 Evidence: `evidence/m5-tls.txt`. Snapshot: `p1-m5-tls`.
 
 ## M6 MySQL and the dynamic site
+
+### 1. Install/check packages
+```bash
+rpm -q mysql-server php-fpm php-mysqlnd
+```
+
+### 2. Bind MySQL to localhost (R14)
+Create `/etc/my.cnf.d/bind-local.cnf`:
+```ini
+[mysqld]
+bind-address = 127.0.0.1
+mysqlx-bind-address = 127.0.0.1
+```
+Then restart and verify:
+```bash
+sudo systemctl restart mysqld
+sudo ss -ltnp | grep 3306
+```
+
+### 3. MySQL root password recovery (if needed)
+`MYSQLD_OPTS` may be ignored by systemd unit. Use a temporary systemd override with `--skip-grant-tables --skip-networking`, reset root password, then remove override and restart normally. See Problems and fixes.
+
+### 4. Create blog DB and user
+```sql
+CREATE DATABASE blog CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'blog'@'localhost' IDENTIFIED BY '...';
+GRANT ALL PRIVILEGES ON blog.* TO 'blog'@'localhost';
+FLUSH PRIVILEGES;
+```
+
+### 5. Blog app files
+- `/var/www/blog/index.php` (simple PHP+PDO app)
+- `/var/www/blog/config.php` (real DB password on server only; repo has `config.php.template`)
+```bash
+sudo chown -R apache:apache /var/www/blog
+sudo find /var/www/blog -type d -exec chmod 755 {} \;
+sudo find /var/www/blog -type f -exec chmod 640 {} \;
+```
+
+### 6. Apache vhost and PHP-FPM
+Add blog vhost to `configs/web1/angaspace-sites-m6.conf`. Replace mod_php-style php.conf with PHP-FPM handler (`configs/web1/php.conf`).
+```bash
+sudo apachectl configtest
+sudo systemctl reload httpd
+```
+
+### 7. NGINX proxy for blog
+Add `blog.angaspace.lan` to HTTP redirect and HTTPS proxy in `configs/web1/nginx-angaspace-m6.conf`.
+```bash
+sudo nginx -t
+sudo systemctl reload nginx
+```
+
+### 8. SELinux
+```bash
+getsebool httpd_can_network_connect_db
+sudo setsebool -P httpd_can_network_connect_db on   # if needed
+```
+
+### 9. Verify R13/R14
+Client1:
+```bash
+curl -sk -X POST -d "title=M6+Test+Post&body=This+post+should+persist+after+reload" https://blog.angaspace.lan -o /dev/null -w "%{http_code}\n"
+curl -sk https://blog.angaspace.lan | grep -E 'M6 Test Post|should persist'
+timeout 2 bash -c '</dev/tcp/192.168.56.10/3306' && echo OPEN || echo CLOSED_OR_FILTERED
+```
+Evidence: `evidence/m6-blog-db.txt`. Snapshot: `p1-m6-blog`.
+
 ## M7 Hardening and verification
 ## M8 Rebuild test
 
 ## Problems and fixes
 | Symptom | Cause | Fix |
 | --- | --- | --- |
-| | | |
+| `sudo mysql -u root -p` access denied; no temp password in `/var/log/mysqld.log` | MySQL root password unknown. `MYSQLD_OPTS` env var was ignored because openEuler mysqld systemd unit hardcodes `ExecStart`. | Stop mysqld, add systemd override with `ExecStart=` cleared and `mysqld --skip-grant-tables --skip-networking`, `daemon-reload`, start, `FLUSH PRIVILEGES; ALTER USER 'root'@'localhost' IDENTIFIED BY ...;`, then remove override, daemon-reload, start normally, test login. Never leave skip-grant-tables enabled. |

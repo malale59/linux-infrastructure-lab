@@ -13,7 +13,7 @@ Each VM has a second NAT adapter for installing packages (or a local mirror). Th
 | --- | --- | --- | --- |
 | web1.angaspace.lan | A | 192.168.56.10 | n/a |
 | client1.angaspace.lan | A | 192.168.56.20 | n/a |
-| ns1.angaspace.lan | CNAME | web1.angaspace.lan | DNS |
+| ns1.angaspace.lan | A | 192.168.56.10 | DNS (NS target must be an A/AAAA record, not CNAME) |
 | site1.angaspace.lan | CNAME | web1.angaspace.lan | Apache (virtual host) |
 | site2.angaspace.lan | CNAME | web1.angaspace.lan | Apache (virtual host) |
 | blog.angaspace.lan | CNAME | web1.angaspace.lan | Apache + PHP + MySQL (WordPress) |

@@ -1,0 +1,17 @@
+# R8/R9 HTTPS rerun from client1 - 2026-11-27
+
+## R8 - Apache serves two different sites (HTTPS)
+$ curl -sk https://site1.angaspace.lan | md5sum
+34a8818bf665549d5b958086a83692dd  -
+
+$ curl -sk https://site2.angaspace.lan | md5sum
+1dc304cb05ccc46c109458b6352dfa80  -
+
+Result: PASS (different checksums)
+
+## R9 - NGINX serves docs site (HTTPS)
+$ curl -sk https://docs.angaspace.lan | grep -E '<title>|docs.angaspace.lan' | head -5
+  <title>Docs - AngaSpace Lab</title>
+  <h1>docs.angaspace.lan</h1>
+
+Result: PASS
