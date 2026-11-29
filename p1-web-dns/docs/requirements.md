@@ -42,3 +42,8 @@ A requirement passes only when its test is run and the output is saved in `evide
 | R12 | 2026-11-27 | Pass | evidence/m5-tls.txt |
 | R13 | 2026-11-28 | Pass | evidence/m6-blog-db.txt |
 | R14 | 2026-11-28 | Pass | evidence/m6-blog-db.txt |
+| R15 | 2026-11-29 | Pass | evidence/m7-verify.txt (firewall cleaned; 3306/8080 closed; ss shows only 22,53,80,443 externally) |
+| R16 | 2026-11-29 | Pass | evidence/m7-verify.txt (getenforce Enforcing) |
+| R17 | 2026-11-29 | Pass | evidence/m7-verify.txt (firewall-cmd: dns https ssh + 80/tcp; 81/82 removed) |
+| R18 | 2026-11-29 | Pass | evidence/m7-verify.txt (per-site httpd/nginx logs verified) |
+| R19 | 2026-11-29 | Pending commit | configs/evidence/docs updated; commit/tag required |

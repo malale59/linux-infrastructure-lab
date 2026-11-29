@@ -422,9 +422,34 @@ timeout 2 bash -c '</dev/tcp/192.168.56.10/3306' && echo OPEN || echo CLOSED_OR_
 Evidence: `evidence/m6-blog-db.txt`. Snapshot: `p1-m6-blog`.
 
 ## M7 Hardening and verification
+
+### 1. Firewall cleanup (R15/R17)
+Removed leftover 81/82/tcp:
+```bash
+sudo firewall-cmd --permanent --remove-port=81/tcp --remove-port=82/tcp
+sudo firewall-cmd --reload
+sudo firewall-cmd --list-all
+```
+
+### 2. SELinux and logs (R16/R18)
+- `getenforce` = Enforcing.
+- Per-site logs present: `/var/log/httpd/site1-*, site2-*, blog-*` and `/var/log/nginx/access.log,error.log`.
+
+### 3. verify.sh (client1)
+Updated `scripts/verify.sh` (no eval, DNS expected IP, HTTP checks before diff, all SANs, SSH refusal detection). Copied to client1 and ran:
+```bash
+bash ~/verify.sh
+```
+Result: Passed 17, Failed 0. Evidence: `evidence/m7-verify.txt`.
+
+### 4. Git
+R19 requires configs saved in Git and milestone commits. Tag `p1-done-candidate` after M7 commit (owner action).
+
 ## M8 Rebuild test
 
 ## Problems and fixes
 | Symptom | Cause | Fix |
 | --- | --- | --- |
 | `sudo mysql -u root -p` access denied; no temp password in `/var/log/mysqld.log` | MySQL root password unknown. `MYSQLD_OPTS` env var was ignored because openEuler mysqld systemd unit hardcodes `ExecStart`. | Stop mysqld, add systemd override with `ExecStart=` cleared and `mysqld --skip-grant-tables --skip-networking`, `daemon-reload`, start, `FLUSH PRIVILEGES; ALTER USER 'root'@'localhost' IDENTIFIED BY ...;`, then remove override, daemon-reload, start normally, test login. Never leave skip-grant-tables enabled. |
+| Blog page shows raw `<?php ... ?>` | Apache php.conf was mod_php-style; PHP-FPM was running but Apache had no active PHP-FPM handler. | Replace php.conf with PHP-FPM proxy handler (`SetHandler "proxy:unix:/run/php-fpm/www.sock|fcgi://localhost"`), ensure proxy_fcgi loaded, configtest, reload httpd. |
+| verify.sh on client1 fails R6/R8-R12 with "Could not resolve host", R2/R3 fail unexpectedly | client1 `/etc/resolv.conf` reverted to public DNS first (8.8.8.8/1.1.1.1), causing NXDOMAIN for private `angaspace.lan`; stale SSH host key caused `Host key verification failed`. | Restore NM DNS: `nmcli con mod lab ipv4.dns 192.168.56.10 ipv4.ignore-auto-dns yes`, clear enp0s3 DNS, re-up connections; remove stale keys with `ssh-keygen -R`; accept new key with `ssh -o StrictHostKeyChecking=accept-new ...`; rerun verify.sh. |

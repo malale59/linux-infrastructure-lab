@@ -1,0 +1,22 @@
+# M7 verification - 2026-11-29
+
+## verify.sh output (client1)
+PASS  R4  DNS web1.angaspace.lan resolves to 192.168.56.10
+PASS  R4  DNS ns1.angaspace.lan resolves to 192.168.56.10
+PASS  R4  DNS site1.angaspace.lan resolves to 192.168.56.10
+PASS  R4  DNS site2.angaspace.lan resolves to 192.168.56.10
+PASS  R4  DNS blog.angaspace.lan resolves to 192.168.56.10
+PASS  R4  DNS docs.angaspace.lan resolves to 192.168.56.10
+PASS  R5  reverse DNS of 192.168.56.10
+PASS  R6  client resolves without naming the server
+PASS  R8  site1 and site2 differ (HTTPS)
+PASS  R9  docs site answers (HTTPS)
+PASS  R10 http redirects to https
+PASS  R11 certificate trusted (no -k)
+PASS  R12 certificate lists all required names
+PASS  R14 MySQL port closed from network
+PASS  R14b Apache backend port closed from network
+PASS  R2  password login refused
+PASS  R3  root login refused
+
+Passed: 17  Failed: 0
